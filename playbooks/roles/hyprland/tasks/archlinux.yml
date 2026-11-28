@@ -5,6 +5,7 @@
       - grim
       - hyprland-per-window-layout
       - jq
+      - noto-fonts-cjk  # For hyprlock prompts
       - slurp
       - swaync
       - wl-clipboard
