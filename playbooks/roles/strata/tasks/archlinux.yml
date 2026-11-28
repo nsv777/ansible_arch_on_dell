@@ -1,4 +1,8 @@
 ---
+- name: Set strata binary path for Arch Linux
+  ansible.builtin.set_fact:
+    strata_binary: /usr/bin/strata
+
 - name: Install strata runtime dependencies
   community.general.pacman:
     name:
@@ -19,3 +23,32 @@
       - xdg-utils
     state: present
   become: true
+
+- name: Install strata from the AUR
+  kewlfft.aur.aur:
+    name: strata-bin
+    state: present
+  become: true
+  become_user: "{{ aur_user }}"
+
+- name: Remove obsolete per-user strata artifacts
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ ansible_facts['user_dir'] }}/.local/bin/strata"
+    - "{{ ansible_facts['user_dir'] }}/.local/share/applications/io.github.lgse.Strata.desktop"
+    - "{{ ansible_facts['user_dir'] }}/.local/share/icons/hicolor/scalable/apps/io.github.lgse.Strata.svg"
+
+- name: Create per-user D-Bus service directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/dbus-1/services"
+    state: directory
+    mode: "0755"
+
+- name: Install per-user FileManager1 service for Strata
+  ansible.builtin.copy:
+    src: /usr/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
+    mode: "0644"
+    remote_src: true

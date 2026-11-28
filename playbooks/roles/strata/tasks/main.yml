@@ -38,123 +38,15 @@
     - "{{ ansible_facts['user_dir'] }}/.local/share/icons/hicolor/scalable/apps"
     - "{{ ansible_facts['user_dir'] }}/.config/strata"
 
-- name: Create bin directory
-  ansible.builtin.file:
-    path: "{{ ansible_facts['user_dir'] }}/.local/bin"
-    state: directory
-    mode: "0700"
-
-- name: Download strata release archive
-  ansible.builtin.get_url:
-    url: "https://github.com/lgse/strata/releases/download/v{{ strata_version }}/strata-{{ strata_version }}-{{ strata_target }}.tar.gz"
-    dest: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}.tar.gz"
-    checksum: "{{ strata_checksum }}"
-    mode: "0644"
-
-- name: Extract strata release archive
-  ansible.builtin.unarchive:
-    src: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}.tar.gz"
-    dest: "{{ ansible_facts['user_dir'] }}/.cache/strata"
-    remote_src: true
-    creates: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}/strata"
-
-- name: Install strata binary
-  ansible.builtin.copy:
-    src: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}/strata"
-    dest: "{{ ansible_facts['user_dir'] }}/.local/bin/strata"
-    mode: "0755"
-    remote_src: true
-
-- name: Install strata application icon
-  ansible.builtin.copy:
-    src: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}/io.github.lgse.Strata.svg"
-    dest: "{{ ansible_facts['user_dir'] }}/.local/share/icons/hicolor/scalable/apps/io.github.lgse.Strata.svg"
-    mode: "0644"
-    remote_src: true
-
-- name: Install system portal metadata for xdg-desktop-portal before 1.20.1
-  ansible.builtin.copy:
-    src: "{{ ansible_facts['user_dir'] }}/.cache/strata/strata-{{ strata_version }}-{{ strata_target }}/portal/strata.portal"
-    dest: /usr/share/xdg-desktop-portal/portals/strata.portal
-    mode: "0644"
-    remote_src: true
-  become: true
-  when: >-
-    ansible_facts.packages["xdg-desktop-portal"][0].version
-    is version("1.20.1", "<", version_type="loose")
-
-- name: Record system portal metadata as role-managed
-  ansible.builtin.copy:
-    content: managed by the strata role
-    dest: /usr/share/xdg-desktop-portal/portals/.strata.portal.ansible_arch_on_dell
-    mode: "0644"
-  become: true
-  when: >-
-    ansible_facts.packages["xdg-desktop-portal"][0].version
-    is version("1.20.1", "<", version_type="loose")
-
-- name: Check for role-managed system portal metadata
-  ansible.builtin.stat:
-    path: /usr/share/xdg-desktop-portal/portals/.strata.portal.ansible_arch_on_dell
-  register: strata_system_portal_marker
-
-- name: Remove obsolete role-managed system portal metadata
-  ansible.builtin.file:
-    path: /usr/share/xdg-desktop-portal/portals/strata.portal
-    state: absent
-  become: true
-  when:
-    - >-
-      ansible_facts.packages["xdg-desktop-portal"][0].version
-      is version("1.20.1", ">=", version_type="loose")
-    - strata_system_portal_marker.stat.exists
-
-- name: Remove obsolete system portal metadata marker
-  ansible.builtin.file:
-    path: /usr/share/xdg-desktop-portal/portals/.strata.portal.ansible_arch_on_dell
-    state: absent
-  become: true
-  when:
-    - >-
-      ansible_facts.packages["xdg-desktop-portal"][0].version
-      is version("1.20.1", ">=", version_type="loose")
-    - strata_system_portal_marker.stat.exists
-
-- name: Install strata desktop entry
-  ansible.builtin.template:
-    src: io.github.lgse.Strata.desktop.j2
-    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/io.github.lgse.Strata.desktop"
-    mode: "0644"
-
 - name: Install strata settings
   ansible.builtin.template:
     src: settings.toml.j2
     dest: "{{ ansible_facts['user_dir'] }}/.config/strata/settings.toml"
     mode: "0600"
 
-- name: Find conflicting FileManager1 services
-  ansible.builtin.find:
-    paths: "{{ ansible_facts['user_dir'] }}/.local/share/dbus-1/services"
-    patterns: "*.service"
-    contains: "Name=org.freedesktop.FileManager1"
-  register: strata_conflicting_services
-
-- name: Remove conflicting FileManager1 services
-  ansible.builtin.file:
-    path: "{{ item.path }}"
-    state: absent
-  loop: "{{ strata_conflicting_services.files }}"
-  when: item.path | basename != "io.github.lgse.Strata.FileManager1.service"
-
-- name: Install strata FileManager1 service
-  ansible.builtin.template:
-    src: io.github.lgse.Strata.FileManager1.service.j2
-    dest: "{{ ansible_facts['user_dir'] }}/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
-    mode: "0644"
-
 - name: Install strata as the system file chooser
   ansible.builtin.command:
-    cmd: "{{ ansible_facts['user_dir'] }}/.local/bin/strata --install-portal"
+    cmd: "{{ strata_binary }} --install-portal"
     creates: "{{ ansible_facts['user_dir'] }}/.local/share/strata/portal-install/state.toml"
   changed_when: false
 
@@ -209,7 +101,7 @@
 
 - name: Restore strata FileChooser fallbacks after xdg-desktop-portal upgrade
   ansible.builtin.command:
-    cmd: "{{ ansible_facts['user_dir'] }}/.local/bin/strata --install-portal"
+    cmd: "{{ strata_binary }} --install-portal"
   changed_when: true
   when:
     - >-
