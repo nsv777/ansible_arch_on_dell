@@ -44,6 +44,23 @@ For lid-close suspend, use `loginctl lock-session` as Hypridle's
 `inhibit_sleep = 3` so logind waits until Hyprlock confirms that it owns the
 lock surface before suspending. Turn DPMS back on after wake.
 
+## Media playback on idle and output removal
+
+WirePlumber's `linking/mpris-pause.lua` runs by default
+(`linking.pause-playback = true`). It sends MPRIS `Pause` to a player when its
+output sink disappears, which happens when the Dell HDMI sink sleeps on DPMS
+or when a Bluetooth speaker disconnects. Firefox's web player resumes on that
+pause, so paused music started playing by itself; MPRIS tracing showed
+WirePlumber sending `Pause` while playback flipped from paused to playing, and
+setting `linking.pause-playback = false` kept it paused across DPMS off/on.
+Disable the setting in `wireplumber.conf.d/90-no-pause-on-sink-removal.conf`.
+
+The tradeoff is that WirePlumber no longer pauses players on sink removal; a
+playing stream follows the next available sink instead. Idle and lock handle
+the unwanted playback explicitly: the hypridle DPMS listener and `~/.local/bin/lock`
+call `playerctl stop`. Use `stop`, not `pause`, so no paused track is left for
+the web player to restore.
+
 ## External monitor identity
 
 Identify the Dell S2722QC by its EDID model instead of its DisplayPort connector.

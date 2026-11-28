@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Before locking:
 # - set keyboard layout to default one
-# - pause music player
+# - stop music player
 # - create lock directory to prevent multiple locks
 
 switch_xkb_hypr_default() {
@@ -13,9 +13,6 @@ switch_xkb_hypr_default() {
 
 switch_xkb_hypr_default
 
-player_status=$(playerctl status)
-if [ "$player_status" == "Playing" ]; then
-  playerctl pause > /dev/null 2>&1 &
-fi
+playerctl stop > /dev/null 2>&1
 
 exec hyprlock "$@"
