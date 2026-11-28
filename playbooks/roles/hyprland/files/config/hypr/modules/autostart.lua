@@ -17,8 +17,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("blueman-applet")
   hl.exec_cmd("pgrep -x hypridle >/dev/null || hypridle")
   hl.exec_cmd("hyprland-per-window-layout")
-  hl.exec_cmd("firefox")
   hl.exec_cmd("foot")
+  hl.exec_cmd("firefox")
 
   -- Delayed so their waybar tray icons register after waybar is up.
   hl.timer(function()
