@@ -1,0 +1,8 @@
+#!/bin/sh
+
+if ! command -v magick >/dev/null 2>&1; then
+    PATH="$HOME/.local/libexec/hyprsnap:$PATH"
+    export PATH
+fi
+
+exec hyprsnap "$@"

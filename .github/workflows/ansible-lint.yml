@@ -36,6 +36,9 @@ jobs:
           args: "-s --show-relpath --force-color"
           requirements_file: "requirements.yml"
 
+      - name: Test Hyprsnap launcher
+        run: python3 -m unittest discover -s tests/hyprland -p 'test_hyprsnap.py'
+
       - name: Test printing role
         env:
           ANSIBLE_ACTION_PLUGINS: ${{ github.workspace }}/tests/printing/action_plugins

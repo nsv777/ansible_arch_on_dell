@@ -39,12 +39,27 @@
       - cargo-1.91
       - foot-themes
       - grim
+      - hyprpicker
+      - imagemagick
       - jq
+      - rofi
       - slurp
       - sway-notification-center
       - wl-clipboard
     state: present
   become: true
+
+- name: Create Hyprsnap compatibility directory
+  ansible.builtin.file:
+    path: ~/.local/libexec/hyprsnap
+    state: directory
+    mode: "0700"
+
+- name: Install Ubuntu ImageMagick compatibility shim for Hyprsnap
+  ansible.builtin.copy:
+    src: ubuntu/hyprsnap/magick
+    dest: ~/.local/libexec/hyprsnap/magick
+    mode: "0700"
 
 - name: Remove Mako
   ansible.builtin.apt:

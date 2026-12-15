@@ -132,15 +132,15 @@ Hyprpaper splash text is disabled in the managed `hyprpaper.conf`.
 
 ## Screenshots
 
-Use grimblast, vendored to `~/.local/bin/grimblast` (the role copies
-`files/local/bin` on every distribution). Its dependencies are installed
-per-distribution: `grim`, `slurp`, `wl-clipboard`, and `jq`.
+`SUPER + \` or `Print` opens Hyprsnap. Select a region, then choose copy,
+save, or another action from its menu. Save writes to `~/Pictures/Screenshots`.
+`SUPER + ALT + \` or `ALT + Print` uses the vendored Grimblast to copy and
+save the active window.
 
-`SUPER + SHIFT + \` copies and saves the active window (`grimblast copysave
-active`); `SUPER + \` copies and saves all outputs (`grimblast copysave screen`).
-Both put the PNG on the clipboard and write it to the XDG Pictures directory
-(`XDG_SCREENSHOTS_DIR` if set). No `-n`, so grimblast runs without a desktop
-notification and libnotify is not required.
+On Ubuntu, the role installs Hyprsnap dependencies and a private compatibility
+shim for ImageMagick 6. The launcher uses it only when `magick` is unavailable.
+On Arch Linux, the AUR package provides Hyprsnap and its dependencies; the
+launcher uses the native `magick` without the Ubuntu shim.
 
 ## Default wallpaper
 
