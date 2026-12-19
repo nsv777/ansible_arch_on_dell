@@ -32,6 +32,15 @@ modules.<name> not found`, and trip emergency mode because `hyprland.lua` aborte
 before `require("modules.binds")`. Use `cp` (in-place rewrite) or an atomic
 rename; Ansible's `copy` module already writes atomically.
 
+## Compose key
+
+Set `compose:ralt` in `input.kb_options` in `hyprland.lua`. Right Alt is free:
+Caps Lock is already the us/ru layout toggle (`grp:caps_toggle`), so
+`compose:caps` would collide. Type a Compose sequence as `RAlt + <dead key> +
+<letter>`: `'` + `a` gives `á`, `~` + `n` gives `ñ`, `?` + `?` gives `¿`, and
+`!` + `!` gives `¡`. Clients must support Compose through libxkbcommon; GTK
+apps do. Check the applied option with `hyprctl getoption input:kb_options`.
+
 ## Hypridle startup
 
 Start Hypridle from the `hyprland.start` callback. Do not enable its user

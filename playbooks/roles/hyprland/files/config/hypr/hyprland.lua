@@ -60,7 +60,7 @@ hl.config({
         kb_layout  = "us,ru",
         kb_variant = "",
         kb_model   = "",
-        kb_options = "grp:caps_toggle,grp_led:caps",
+        kb_options = "grp:caps_toggle,grp_led:caps,compose:ralt",
         kb_rules   = "",
         numlock_by_default = true,
 
